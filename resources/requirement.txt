@@ -1,0 +1,8 @@
+pypdf
+openai
+pinecone
+python-dotenv
+fastapi
+uvicorn
+streamlit
+requests

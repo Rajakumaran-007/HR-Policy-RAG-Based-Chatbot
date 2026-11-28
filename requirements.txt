@@ -1,0 +1,7 @@
+pypdf
+groq
+python-dotenv
+fastapi
+uvicorn
+streamlit
+requests

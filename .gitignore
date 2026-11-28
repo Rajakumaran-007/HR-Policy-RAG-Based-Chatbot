@@ -1,0 +1,22 @@
+# Credentials and local environment
+.env
+resources/.env
+.venv/
+venv/
+ENV/
+env/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# Generated policy database
+resources/hr_policy.db
+
+# Local/editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.log
