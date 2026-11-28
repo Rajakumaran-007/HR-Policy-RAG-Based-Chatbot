@@ -1,8 +1,15 @@
+import os
+
 import requests
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
-API_BASE_URL = "http://127.0.0.1:8000"
+try:
+    API_BASE_URL = st.secrets["API_BASE_URL"]
+except (KeyError, StreamlitSecretNotFoundError):
+    API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
+API_BASE_URL = API_BASE_URL.rstrip("/")
 ASK_URL = f"{API_BASE_URL}/ask"
 HEALTH_URL = f"{API_BASE_URL}/health"
 
@@ -79,7 +86,12 @@ with st.sidebar:
         st.success("Backend connected")
     except requests.RequestException:
         st.warning("Backend unavailable")
-        st.caption("Start FastAPI at 127.0.0.1:8000 to ask questions.")
+        if API_BASE_URL.startswith(("http://127.0.0.1", "http://localhost")):
+            st.caption("Start FastAPI at 127.0.0.1:8000 to ask questions.")
+        else:
+            st.caption(
+                "Check that the Render API is running and API_BASE_URL is correct."
+            )
 
 st.markdown(
     """
