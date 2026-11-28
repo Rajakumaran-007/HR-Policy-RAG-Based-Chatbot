@@ -1,6 +1,5 @@
 pypdf
-openai
-pinecone
+groq
 python-dotenv
 fastapi
 uvicorn
