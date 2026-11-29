@@ -1,12 +1,9 @@
 import os
 import re
-from io import BytesIO
 from pathlib import Path
 
 import requests
 import streamlit as st
-from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 
@@ -44,28 +41,25 @@ st.markdown(
     }
     [data-testid="stHeader"] { background: transparent; }
     .block-container {
-        max-width: 1440px;
+        max-width: 1100px;
         padding-top: 4.25rem;
-        padding-bottom: 6rem;
+        padding-bottom: 7rem;
     }
-    .hero {
-        padding: 2.2rem 2rem;
-        margin: .25rem 0 1.4rem;
-        border: 1px solid rgba(255, 255, 255, .18);
-        border-radius: 22px;
-        background: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%);
-        box-shadow: 0 12px 35px rgba(13, 148, 136, .18);
-        animation: appear .45s ease-out both;
+    .chat-header {
+        margin: .2rem 0 1.5rem;
+        padding: .4rem 0 1rem;
+        border-bottom: 1px solid rgba(148, 163, 184, .18);
+        animation: appear .35s ease-out both;
     }
-    .hero h1 {
+    .chat-header h1 {
         margin: 0;
-        color: #fff;
+        color: #f8fafc;
         letter-spacing: -.035em;
     }
-    .hero p {
+    .chat-header p {
         margin: .55rem 0 0;
-        color: rgba(255, 255, 255, .88);
-        font-size: 1.02rem;
+        color: #aab8cf;
+        font-size: .98rem;
     }
     .sidebar-brand {
         display: flex;
@@ -78,12 +72,6 @@ st.markdown(
         margin: 0;
         color: #f4f6ff;
         font-size: 1.12rem;
-    }
-    .sidebar-topics {
-        margin: .35rem 0 1rem;
-        padding-left: 1.2rem;
-        color: #cbd5e1;
-        line-height: 1.8;
     }
     [data-testid="stChatMessage"] {
         width: 100%;
@@ -121,19 +109,6 @@ st.markdown(
         border-radius: 18px;
         box-shadow: 0 0 20px rgba(88, 110, 255, .13);
     }
-    div[data-testid="stButton"] > button {
-        min-height: 2.7rem;
-        border: 1px solid rgba(45, 212, 191, .32);
-        border-radius: 14px;
-        background: linear-gradient(135deg, rgba(30, 58, 138, .78), rgba(13, 148, 136, .62));
-        color: #f8fafc;
-        transition: all .2s ease;
-    }
-    div[data-testid="stButton"] > button:hover {
-        border-color: #5eead4;
-        box-shadow: 0 0 16px rgba(20, 184, 166, .22);
-        transform: translateY(-1px);
-    }
     @keyframes appear {
         from { opacity: 0; transform: translateY(7px); }
         to { opacity: 1; transform: translateY(0); }
@@ -142,13 +117,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
-
-@st.cache_data(show_spinner=False)
-def extract_policy_text(pdf_data: bytes) -> str:
-    reader = PdfReader(BytesIO(pdf_data))
-    pages = [page.extract_text() or "" for page in reader.pages]
-    return "\n\n".join(page.strip() for page in pages if page.strip())
 
 
 def conversational_response(question: str) -> str | None:
@@ -185,10 +153,6 @@ def conversational_response(question: str) -> str | None:
         "- What is the notice period?\n"
         "- What is the home office stipend?"
     )
-
-
-def queue_question(question: str) -> None:
-    st.session_state["pending_question"] = question
 
 
 def answer_question(question: str) -> None:
@@ -265,15 +229,17 @@ with st.sidebar:
                 st.markdown(f"**{policy_file.name}**")
                 try:
                     policy_data = policy_file.read_bytes()
-                    policy_text = extract_policy_text(policy_data)
-                except (OSError, PdfReadError) as exc:
+                except OSError as exc:
                     st.error(f"Could not read {policy_file.name}: {exc}")
                     continue
 
-                with st.container(height=350):
-                    st.text(policy_text or "No readable text was found in this PDF.")
+                st.iframe(
+                    policy_file,
+                    height=500,
+                    alt=f"Preview of {policy_file.name}",
+                )
                 st.download_button(
-                    "Download original policy",
+                    "Download PDF",
                     data=policy_data,
                     file_name=policy_file.name,
                     mime="application/pdf",
@@ -285,7 +251,6 @@ with st.sidebar:
 
     if st.button("Clear chat", use_container_width=True):
         st.session_state.messages = []
-        st.session_state.pop("pending_question", None)
         st.rerun()
 
     try:
@@ -301,9 +266,9 @@ with st.sidebar:
 
 st.markdown(
     """
-    <div class="hero">
+    <div class="chat-header">
       <h1>HR Policy Assistant</h1>
-      <p>Clear, policy-grounded answers for your workplace questions.</p>
+      <p>Ask a question about your official HR policies.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -314,26 +279,6 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"], avatar=avatar):
         st.markdown(message["content"])
 
-st.caption("Quick questions")
-starter_topics = [
-    ("🌴 Leave Rules", "What are my annual, casual, and sick leave entitlements?"),
-    ("✈️ Air & Rail Travel", "What are the rules for air and rail travel?"),
-    ("📅 Notice Period", "What is the notice period?"),
-    ("💻 Home Office Stipend", "What is the home office stipend?"),
-]
-starter_columns = st.columns(4)
-for column, (label, question) in zip(starter_columns, starter_topics):
-    with column:
-        st.button(
-            label,
-            key=f"starter-{label}",
-            use_container_width=True,
-            on_click=queue_question,
-            args=(question,),
-        )
-
-typed_question = st.chat_input("Ask anything about HR policies...")
-queued_question = st.session_state.pop("pending_question", None)
-question = typed_question or queued_question
-if question is not None:
-    answer_question(question)
+prompt = st.chat_input("Message HR Policy Assistant...")
+if prompt:
+    answer_question(prompt)

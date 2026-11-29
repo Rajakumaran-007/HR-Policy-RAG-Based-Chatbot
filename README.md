@@ -10,7 +10,7 @@ those excerpts.
 - Chat-style Streamlit user interface
 - Quick answers for greetings and common conversational prompts
 - Sidebar policy preview and original PDF download
-- One-click starter questions for common HR topics
+- Embedded HR policy PDF viewer in the sidebar
 - FastAPI `/ask` and `/health` endpoints
 - Local PDF parsing, text chunking, and SQLite storage
 - Groq-powered answers with instructions to avoid inventing policy details
