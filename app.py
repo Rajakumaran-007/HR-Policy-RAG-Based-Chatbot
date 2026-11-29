@@ -168,9 +168,7 @@ def conversational_response(question: str) -> str | None:
         return None
 
     return (
-        "Hello! I’m your HR Policy Assistant. I can help answer general "
-        "questions using information from the official HR policy. What would "
-        "you like to know?"
+        "Hello! How can I help you with HR policies today?"
     )
 
 
