@@ -145,13 +145,9 @@ def conversational_response(question: str) -> str | None:
         return None
 
     return (
-        "Hello! I’m your HR Policy Assistant. I help employees look up official "
-        "HR rules on Leave Entitlements, Notice Periods, Air & Rail Travel, "
-        "Holidays, and Home Office Stipends.\n\n"
-        "To get started, you could ask:\n"
-        "- How many annual leave days am I entitled to?\n"
-        "- What is the notice period?\n"
-        "- What is the home office stipend?"
+        "Hello! I’m your HR Policy Assistant. I can help answer general "
+        "questions using information from the official HR policy. What would "
+        "you like to know?"
     )
 
 
@@ -209,19 +205,7 @@ with st.sidebar:
     )
     st.caption("Answers grounded in your official HR policy.")
 
-    st.markdown("#### Covered Policy Topics")
-    st.markdown(
-        """
-        <ul class="sidebar-topics">
-          <li>Leave entitlements</li>
-          <li>Notice periods</li>
-          <li>Air &amp; rail travel</li>
-          <li>Holidays</li>
-          <li>Home office stipends</li>
-        </ul>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.caption("Ask general questions about anything covered by the HR policy.")
 
     with st.expander("📄 Read HR Policy Document", expanded=False):
         if POLICY_FILES:
