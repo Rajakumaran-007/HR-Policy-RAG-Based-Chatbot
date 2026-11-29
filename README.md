@@ -8,6 +8,9 @@ those excerpts.
 ## Features
 
 - Chat-style Streamlit user interface
+- Quick answers for greetings and common conversational prompts
+- Sidebar policy preview and original PDF download
+- One-click starter questions for common HR topics
 - FastAPI `/ask` and `/health` endpoints
 - Local PDF parsing, text chunking, and SQLite storage
 - Groq-powered answers with instructions to avoid inventing policy details
@@ -17,6 +20,8 @@ those excerpts.
 ```text
 .
 ├── app.py                       # Streamlit chat interface
+├── assets/
+│   └── policy-svgrepo-com.svg   # Sidebar chatbot logo
 ├── backend.py                   # FastAPI API and Groq integration
 ├── requirements.txt             # Runtime dependencies
 └── resources/
