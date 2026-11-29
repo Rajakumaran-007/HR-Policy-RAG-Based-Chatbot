@@ -93,6 +93,36 @@ Open the local URL printed by Streamlit (typically
 `http://localhost:8501`). The app checks the API at
 `http://127.0.0.1:8000/health`.
 
+## Deploy the API and Streamlit app
+
+Deploy the FastAPI backend as a Render **Web Service** from the repository
+root, with these commands:
+
+```text
+Build command: pip install -r requirements.txt && python resources/dataprocessor.py
+Start command: uvicorn backend:app --host 0.0.0.0 --port $PORT
+```
+
+Set `GROQ_API_KEY` in the Render service's environment variables. You can also
+set `GROQ_CHAT_MODEL`; it defaults to `openai/gpt-oss-120b`. The build command
+creates the SQLite policy database from the tracked `resources/HRPolicy.pdf`.
+After deployment, verify the Render service by opening
+`https://<your-render-service>.onrender.com/health`; it should return
+`{"status":"ok"}`.
+
+In the deployed Streamlit app's **Settings → Secrets**, set the base URL of the
+Render service (omit `/ask` and `/health`):
+
+```toml
+API_BASE_URL = "https://<your-render-service>.onrender.com"
+```
+
+Save the secret and redeploy/restart the Streamlit app. Streamlit Cloud runs
+separately from Render, so `127.0.0.1` there refers to the Streamlit container,
+not the Render API. For local development, the app continues to default to
+`http://127.0.0.1:8000`; `API_BASE_URL` can also be set as a local environment
+variable.
+
 ## API
 
 ### `GET /health`
