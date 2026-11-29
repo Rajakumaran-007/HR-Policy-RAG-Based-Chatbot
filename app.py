@@ -67,7 +67,11 @@ st.markdown(
         gap: .75rem;
         margin: .3rem 0 .45rem;
     }
-    .sidebar-brand svg { flex: 0 0 58px; }
+    .sidebar-brand svg {
+        width: 58px;
+        height: 58px;
+        flex: 0 0 58px;
+    }
     .sidebar-brand h2 {
         margin: 0;
         color: #f4f6ff;
