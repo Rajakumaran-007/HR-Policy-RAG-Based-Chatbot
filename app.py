@@ -8,12 +8,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 
 
 ROOT_DIR = Path(__file__).resolve().parent
-RESOURCES_DIR = ROOT_DIR / "resources"
 LOGO_PATH = ROOT_DIR / "assets" / "policy-svgrepo-com.svg"
-POLICY_FILES = sorted(
-    {*ROOT_DIR.glob("*.pdf"), *RESOURCES_DIR.glob("*.pdf")},
-    key=lambda path: path.name.casefold(),
-)
 
 try:
     API_BASE_URL = st.secrets["API_BASE_URL"]
@@ -207,35 +202,6 @@ with st.sidebar:
         f'<div class="sidebar-brand">{logo_svg}<h2>HR Policy Assistant</h2></div>',
         unsafe_allow_html=True,
     )
-    st.caption("Answers grounded in your official HR policy.")
-
-    st.caption("Ask general questions about anything covered by the HR policy.")
-
-    with st.expander("📄 Read HR Policy Document", expanded=False):
-        if POLICY_FILES:
-            for policy_file in POLICY_FILES:
-                st.markdown(f"**{policy_file.name}**")
-                try:
-                    policy_data = policy_file.read_bytes()
-                except OSError as exc:
-                    st.error(f"Could not read {policy_file.name}: {exc}")
-                    continue
-
-                st.iframe(
-                    policy_file,
-                    height=500,
-                    alt=f"Preview of {policy_file.name}",
-                )
-                st.download_button(
-                    "Download PDF",
-                    data=policy_data,
-                    file_name=policy_file.name,
-                    mime="application/pdf",
-                    use_container_width=True,
-                    key=f"download-{policy_file.name}",
-                )
-        else:
-            st.info("No PDF policy document was found in the project.")
 
     if st.button("Clear chat", use_container_width=True):
         st.session_state.messages = []
