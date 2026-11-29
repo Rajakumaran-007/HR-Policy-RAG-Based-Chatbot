@@ -73,17 +73,41 @@ st.markdown(
         font-size: 1.12rem;
     }
     [data-testid="stChatMessage"] {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
         width: 100%;
+        margin: .45rem 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        animation: appear .25s ease-out both;
+    }
+    [data-testid="stChatMessageContent"] {
+        flex: 0 1 auto;
+        width: fit-content;
+        max-width: 82%;
+        margin: 0 !important;
+        padding: .72rem 1rem;
         border: 1px solid rgba(148, 163, 184, .16);
         border-left: 4px solid #14b8a6;
         border-radius: 16px;
         background: #0f172a;
         box-shadow: 0 5px 22px rgba(0, 0, 0, .13);
-        animation: appear .25s ease-out both;
     }
-    [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-        border-left-color: #3b82f6;
+    [data-testid="stChatMessage"]:has([aria-label="Chat message from user"]) {
+        flex-direction: row-reverse;
+    }
+    [data-testid="stChatMessage"]:has([aria-label="Chat message from user"])
+    [data-testid="stChatMessageContent"] {
+        border-right: 4px solid #3b82f6;
+        border-left: 1px solid rgba(148, 163, 184, .16);
         background: #1e293b;
+    }
+    [data-testid="stChatMessage"]:has([aria-label="Chat message from assistant"])
+    > div[aria-hidden="true"] {
+        display: none;
     }
     [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {
         min-width: 0;
@@ -157,12 +181,12 @@ def answer_question(question: str) -> None:
         return
 
     st.session_state.messages.append({"role": "user", "content": question})
-    with st.chat_message("user", avatar="🧑‍💼"):
+    with st.chat_message("user", avatar="👤"):
         st.markdown(question)
 
     answer = conversational_response(question)
     if answer is None:
-        with st.chat_message("assistant", avatar="🤖"):
+        with st.chat_message("assistant"):
             with st.spinner("Searching the HR policy and preparing an answer..."):
                 try:
                     response = requests.post(
@@ -187,7 +211,7 @@ def answer_question(question: str) -> None:
                     answer = "**Response error:** The backend returned an invalid answer."
             st.markdown(answer)
     else:
-        with st.chat_message("assistant", avatar="🤖"):
+        with st.chat_message("assistant"):
             st.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
@@ -229,7 +253,7 @@ st.markdown(
 )
 
 for message in st.session_state.messages:
-    avatar = "🧑‍💼" if message["role"] == "user" else "🤖"
+    avatar = "👤" if message["role"] == "user" else None
     with st.chat_message(message["role"], avatar=avatar):
         st.markdown(message["content"])
 
